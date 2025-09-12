@@ -31,6 +31,8 @@ import IconCode from "@/components/icons/ic-code";
 import IconQuote from "../../icons/ic-quote";
 import IconDivider from "../../icons/ic-divider";
 import IconImage from "../../icons/ic-image";
+import { ImageUploadExtentions } from "./extentions";
+import { useRef, type ChangeEvent } from "react";
 
 type MenuButton = {
   key: string;
@@ -53,6 +55,7 @@ type MenuGroup = {
 type Menu = MenuButton | MenuGroup;
 
 const extensions = [
+  ImageUploadExtentions,
   TextStyleKit,
   ImageExtention,
   StarterKit.configure({
@@ -61,7 +64,6 @@ const extensions = [
     },
   }),
 ];
-const getMenuState = (isActive?: boolean) => (isActive ? "active" : undefined);
 
 interface EditorMenuBarProps {
   editor: Editor;
@@ -98,11 +100,31 @@ const EditorMenuBar = ({ editor }: EditorMenuBarProps) => {
       };
     },
   });
+  const inputRef = useRef<HTMLInputElement>(null)
   if (!editor) return null;
 
   const addImage = () => {
-    const url = window.prompt('url')
-    if(url) editor.chain().focus().setImage({src: url}).run()
+    const inputEl = inputRef.current
+    if(!inputEl) return
+
+    inputEl.showPicker()
+  }
+
+  const handleImageUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.currentTarget.files?.[0]
+    if(!file) return
+  
+    const src = URL.createObjectURL(file)
+    const img = new Image()
+    
+    img.onload = function(ev){
+      editor.commands.insertContent(`<react-image src="${src}" width="${img.width}" height="${img.height}"/>`)
+    }
+    img.src = src
+
+
+
+    e.currentTarget.value = ''
   }
 
   const menus: Menu[] = [
@@ -246,6 +268,7 @@ const EditorMenuBar = ({ editor }: EditorMenuBarProps) => {
           </Toggle>
         ),
       )}
+      <input type='file' accept="image/*" ref={inputRef} style={{display: 'none'}} onChange={handleImageUpload}/>
     </div>
   );
 };
@@ -258,11 +281,14 @@ const TiptapEditor = () => {
       <p>You can create a demo for your issue inside of this sandbox and share it with us.</p>
     `,
     immediatelyRender: false,
+    onUpdate({editor}) {
+      console.log(editor.getHTML())
+    }
   });
 
   if (!editor) return null;
   return (
-    <div className="border rounded-sm has-[.ProseMirror-focused]:border-blue-500">
+    <div className="border rounded-sm has-[.ProseMirror-focused]:border-blue-500 overflow-auto">
       <EditorMenuBar editor={editor} />
       <EditorContent editor={editor} />
     </div>

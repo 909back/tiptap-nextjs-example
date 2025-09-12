@@ -1,0 +1,47 @@
+.wrapper {
+  position: relative;
+  width: 100%;
+
+  &:hover {
+    outline: 2px solid #0090FF;
+  }
+}
+
+.deleteBtn {
+  position: absolute;
+  z-index: 2;
+  top: 5px;
+  right: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  font-size: 12px;
+  background-color: #8D8D8D; 
+  color: #fff;
+  border-radius: 1000px;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #838383; 
+  }
+
+  &:active {
+    background-color: #646464; 
+  }
+}
+
+.resizeBtn {
+  position: absolute;
+  z-index: 2;
+  bottom: -16px;
+  right: -16px;
+  width: 32px;
+  height: 32px;
+  background-color: #8D8D8D; 
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
